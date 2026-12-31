@@ -6,6 +6,19 @@
   <title>Sapphire Whiskers DX — Retro Siamese POV</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    :root {
+      --background: #f3eadc;
+      --card: #fbf6ee;
+      --secondary: #e7d7c0;
+      --border: #4a372d;
+      --foreground: #2a1f1c;
+      --muted-foreground: #7a6152;
+      --primary: #c84b31;
+      --primary-foreground: #fffaf3;
+      --warning: #d97706;
+      --error: #b91c1c;
+      --link: #3b6d9e;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -13,16 +26,24 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .font-pixel {
       font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
     }
+    .safe-top { padding-top: max(6px, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 
     .px-box {
       border: 2px solid var(--border);
-      box-shadow: 2px 2px 0 color-mix(in srgb, var(--foreground) 22%, transparent);
+      box-shadow: 2px 2px 0 rgba(42, 31, 28, 0.22);
     }
     .px-btn {
       border: 2px solid var(--border);
-      box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 28%, transparent);
+      background: var(--background);
+      box-shadow: 0 2px 0 rgba(42, 31, 28, 0.28);
       transition: transform 60ms steps(2), box-shadow 60ms steps(2);
       touch-action: manipulation;
     }
@@ -30,16 +51,16 @@
     .px-btn-primary {
       background: var(--primary);
       color: var(--primary-foreground);
-      border: 2px solid color-mix(in srgb, var(--foreground) 45%, var(--primary));
-      box-shadow: 0 2px 0 color-mix(in srgb, var(--foreground) 38%, transparent);
+      border: 2px solid #7d2a19;
+      box-shadow: 0 2px 0 rgba(42, 31, 28, 0.36);
     }
     .px-active {
       border-color: var(--primary) !important;
-      background: color-mix(in srgb, var(--primary) 18%, var(--background)) !important;
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent), 0 2px 0 color-mix(in srgb, var(--primary) 35%, transparent);
+      background: #f5dfd5 !important;
+      box-shadow: inset 0 0 0 1px rgba(200, 75, 49, 0.4), 0 2px 0 rgba(200, 75, 49, 0.35);
     }
     .px-idle { border-color: var(--border); background: var(--background); }
-    .px-idle:hover { background: color-mix(in srgb, var(--secondary) 65%, var(--background)); }
+    .px-idle:hover { background: var(--secondary); }
 
     canvas#povCanvas {
       display: block;
@@ -64,7 +85,7 @@
     }
 
     .seg-track {
-      height: 8px;
+      height: 6px;
       border: 1.5px solid var(--border);
       background: var(--background);
       position: relative;
@@ -85,12 +106,18 @@
     }
 
     .rpg-dialog {
-      background: color-mix(in srgb, var(--card) 94%, transparent);
-      border: 2px solid var(--foreground);
-      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+      background: rgba(251, 246, 238, 0.95);
+      border: 2px solid var(--border);
+      box-shadow: 0 2px 0 rgba(42, 31, 28, 0.25);
     }
-    .hud-surface { background: var(--card); }
-    .hud-glass { background: color-mix(in srgb, var(--card) 92%, transparent); }
+    .hud-surface { background: var(--card); color: var(--foreground); }
+    .hud-glass { background: rgba(251, 246, 238, 0.92); color: var(--foreground); }
+    #optionsDrawer {
+      background: var(--card);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    #drawerBackdrop { background: rgba(34, 24, 18, 0.52); }
 
     .drawer-sheet { transition: transform 220ms cubic-bezier(0.2, 0.9, 0.2, 1), opacity 180ms ease; }
     .drawer-closed { transform: translateY(102%); opacity: 0; pointer-events: none; }
@@ -117,30 +144,30 @@
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] select-none antialiased">
 
-  <div id="app" class="relative flex flex-col w-full h-screen min-h-[520px] overflow-hidden bg-[var(--background)]">
+  <div id="app" class="relative flex flex-col w-full h-[100dvh] min-h-[480px] overflow-hidden bg-[var(--background)]">
 
-    <!-- 1. COMPACT RETRO TOP HEADER (MOBILE-FIRST) -->
-    <header class="z-20 shrink-0 hud-surface border-b-2 border-[var(--border)] px-2 py-1.5 sm:px-3">
-      <div class="flex items-center justify-between gap-1.5">
-        <button id="catBadgeAvatar" type="button" class="flex items-center gap-1.5 min-w-0 text-left" title="Customize Cat">
+    <!-- 1. CLEAN MOBILE-FIRST HEADER -->
+    <header class="z-20 shrink-0 hud-surface border-b-2 border-[var(--border)] px-2.5 pb-1.5 safe-top sm:px-3">
+      <div class="flex items-center justify-between gap-2">
+        <button id="catBadgeAvatar" type="button" class="flex items-center gap-2 min-w-0 text-left" title="Customize Kitty">
           <div class="w-9 h-9 shrink-0 px-box bg-[var(--background)] flex items-center justify-center overflow-hidden">
-            <img id="headerAvatarImg" alt="Cat" class="w-full h-full object-contain object-top" style="image-rendering:pixelated;" />
+            <img id="headerAvatarImg" alt="Kitty" class="w-full h-full object-contain object-top" style="image-rendering:pixelated;" />
           </div>
           <div class="min-w-0 leading-tight">
-            <div class="flex items-center gap-1 min-w-0">
-              <span id="hudCatName" class="text-xs sm:text-sm font-bold uppercase tracking-wide truncate text-[var(--foreground)]">KITTY</span>
-              <span id="hudStars" class="text-xs font-bold tabular-nums shrink-0" style="color:var(--warning);">★0</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="hudCatName" class="font-pixel text-xs sm:text-sm font-bold tracking-wide truncate text-[var(--foreground)]">KITTY</span>
+              <span id="hudStars" class="font-pixel text-xs font-bold tabular-nums shrink-0" style="color:var(--warning);">★0</span>
             </div>
-            <div class="flex items-center gap-1 text-xs text-[var(--muted-foreground)] whitespace-nowrap">
-              <span id="hudDayTime">D1 AM</span>
+            <div class="flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">
+              <span id="hudDayTime">Day 1 · AM</span>
               <span>·</span>
-              <span id="hudMoodPill" class="truncate max-w-[92px] sm:max-w-none">CURIOUS</span>
+              <span id="hudMoodPill" class="truncate max-w-[82px] sm:max-w-none capitalize">curious</span>
             </div>
           </div>
         </button>
 
         <div class="flex items-center gap-1 shrink-0">
-          <button id="btnPhoto" type="button" class="px-btn bg-[var(--background)] w-9 h-9 flex items-center justify-center text-xs font-bold text-[var(--foreground)]" title="Snap Polaroid (P)">
+          <button id="btnPhoto" type="button" class="px-btn bg-[var(--background)] w-9 h-9 flex items-center justify-center text-[var(--foreground)]" title="Save snapshot (P)" aria-label="Save snapshot">
             <svg viewBox="0 0 16 16" class="w-4 h-4 px-icon" fill="currentColor">
               <rect x="1" y="4" width="14" height="10"/><rect x="5" y="2" width="6" height="2"/>
               <rect x="5" y="6" width="6" height="6" fill="var(--background)"/>
@@ -148,38 +175,41 @@
               <rect x="12" y="5" width="2" height="1" fill="var(--background)"/>
             </svg>
           </button>
-          <button id="btnBgm" type="button" class="px-btn bg-[var(--background)] h-9 px-2 flex items-center justify-center text-xs font-bold text-[var(--muted-foreground)]" title="Toggle 8-Bit Lullaby BGM">
-            <span>BGM</span>
+          <button id="btnBgm" type="button" class="px-btn bg-[var(--background)] w-9 h-9 flex items-center justify-center text-sm font-bold text-[var(--muted-foreground)]" title="Toggle music" aria-label="Toggle music">
+            <span>♪</span>
           </button>
-          <button id="btnMute" type="button" class="px-btn bg-[var(--background)] h-9 px-2 flex items-center justify-center text-xs font-bold text-[var(--foreground)]" title="Toggle Sound FX (M)">
-            <span id="sfxLabel">SFX</span>
+          <button id="btnMute" type="button" class="px-btn bg-[var(--background)] w-9 h-9 flex items-center justify-center text-[var(--foreground)]" title="Toggle sound effects (M)" aria-label="Toggle sound effects">
+            <svg id="sfxLabel" viewBox="0 0 16 16" class="w-4 h-4 px-icon" fill="currentColor">
+              <rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/><rect x="7" y="2" width="2" height="12"/>
+              <rect x="11" y="5" width="1" height="6"/><rect x="13" y="3" width="1" height="10"/>
+            </svg>
           </button>
-          <button id="btnOptions" type="button" class="px-btn px-btn-primary h-9 px-2.5 flex items-center justify-center text-xs font-bold uppercase tracking-wide" title="Options & Diary (O)">
-            MENU
+          <button id="btnOptions" type="button" class="px-btn px-btn-primary h-9 px-2.5 flex items-center justify-center text-xs font-bold tracking-wide" title="Menu & log (O)">
+            Menu
           </button>
         </div>
       </div>
 
-      <!-- Segmented 5-Block RPG Stat Strip -->
-      <div class="mt-1.5 grid grid-cols-5 gap-1.5 sm:gap-2.5 text-xs">
+      <!-- Readable 5-Stat Strip -->
+      <div class="mt-1.5 grid grid-cols-5 gap-1.5 sm:gap-2.5 text-[10px]">
         <div class="min-w-0">
-          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-bold"><span>FED</span><span id="statHungerNum" class="tabular-nums text-[var(--foreground)]">62</span></div>
+          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-semibold"><span>Food</span><span id="statHungerNum" class="font-pixel tabular-nums text-[var(--foreground)]">62</span></div>
           <div class="seg-track"><div id="statHungerBar" class="seg-fill" style="width:62%;background:#d97706;"></div><div class="seg-ticks"></div></div>
         </div>
         <div class="min-w-0">
-          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-bold"><span>H2O</span><span id="statWaterNum" class="tabular-nums text-[var(--foreground)]">58</span></div>
+          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-semibold"><span>Water</span><span id="statWaterNum" class="font-pixel tabular-nums text-[var(--foreground)]">58</span></div>
           <div class="seg-track"><div id="statWaterBar" class="seg-fill" style="width:58%;background:#0284c7;"></div><div class="seg-ticks"></div></div>
         </div>
         <div class="min-w-0">
-          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-bold"><span>JOY</span><span id="statMoodNum" class="tabular-nums text-[var(--foreground)]">74</span></div>
+          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-semibold"><span>Joy</span><span id="statMoodNum" class="font-pixel tabular-nums text-[var(--foreground)]">74</span></div>
           <div class="seg-track"><div id="statMoodBar" class="seg-fill" style="width:74%;background:#ec4899;"></div><div class="seg-ticks"></div></div>
         </div>
         <div class="min-w-0">
-          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-bold"><span>BND</span><span id="statTrustNum" class="tabular-nums text-[var(--foreground)]">45</span></div>
+          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-semibold"><span>Bond</span><span id="statTrustNum" class="font-pixel tabular-nums text-[var(--foreground)]">45</span></div>
           <div class="seg-track"><div id="statTrustBar" class="seg-fill" style="width:45%;background:#6366f1;"></div><div class="seg-ticks"></div></div>
         </div>
         <div class="min-w-0">
-          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-bold"><span>NRG</span><span id="statEnergyNum" class="tabular-nums text-[var(--foreground)]">80</span></div>
+          <div class="flex justify-between leading-none mb-0.5 text-[var(--muted-foreground)] font-semibold"><span>Rest</span><span id="statEnergyNum" class="font-pixel tabular-nums text-[var(--foreground)]">80</span></div>
           <div class="seg-track"><div id="statEnergyBar" class="seg-fill" style="width:80%;background:#10b981;"></div><div class="seg-ticks"></div></div>
         </div>
       </div>
@@ -191,198 +221,197 @@
 
       <div id="crtOverlay" class="pointer-events-none absolute inset-0 z-10 crt-scanlines"></div>
 
-      <!-- Craving Tag -->
-      <button id="btnCravingChip" type="button" class="absolute top-2 left-2 z-20 px-btn hud-glass px-2 py-1 text-xs font-bold text-[var(--foreground)] craving-blink flex items-center gap-1" title="Tap to equip craving">
+      <!-- Calm Craving Pill -->
+      <button id="btnCravingChip" type="button" class="absolute top-2 left-2 z-20 px-btn hud-glass px-2.5 py-1 text-[11px] font-semibold text-[var(--foreground)] flex items-center gap-1" title="Tap to pick what Kitty wants">
         <span style="color:var(--warning);">★</span>
-        <span class="text-[var(--muted-foreground)]">WANT:</span>
-        <span id="cravingLabel" class="uppercase">TUNA</span>
+        <span class="text-[var(--muted-foreground)]">Wants</span>
+        <span id="cravingLabel" class="font-bold">Tuna</span>
       </button>
 
-      <!-- Display Filter Quick Toggle -->
-      <div class="absolute top-2 right-2 z-20 flex items-center gap-1">
-        <button id="btnEyeStyleQuick" type="button" class="px-btn hud-glass px-2 py-1 text-xs font-bold uppercase text-[var(--foreground)]" title="Anime begging eyes look">
-          <span id="eyeStyleLabel">AUTO★</span>
+      <!-- Display Filter Quick Toggle (desktop only — keeps mobile sky clean!) -->
+      <div class="hidden sm:flex absolute top-2 right-2 z-20 items-center gap-1">
+        <button id="btnEyeStyleQuick" type="button" class="px-btn hud-glass px-2 py-1 text-[11px] font-bold text-[var(--foreground)]" title="Eye mode">
+          <span id="eyeStyleLabel">Auto ★</span>
         </button>
-        <button id="btnPaletteQuick" type="button" class="px-btn hud-glass px-2 py-1 text-xs font-bold uppercase text-[var(--foreground)]" title="Cycle retro display filter">
+        <button id="btnPaletteQuick" type="button" class="px-btn hud-glass px-2 py-1 text-[11px] font-bold text-[var(--foreground)]" title="Display filter">
           <span id="paletteLabel">SNES</span>
         </button>
       </div>
 
-      <div id="toastStack" class="pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 z-30 flex flex-col gap-1 items-center w-[92%] max-w-[340px]"></div>
+      <div id="toastStack" class="pointer-events-none absolute top-11 left-1/2 -translate-x-1/2 z-30 flex flex-col gap-1 items-center w-[92%] max-w-[320px]"></div>
       <div id="cameraFlash" class="pointer-events-none hidden absolute inset-0 z-40 bg-white"></div>
 
       <!-- Polaroid Instant Preview -->
-      <div id="polaroidToast" class="hidden absolute top-11 right-2 z-30 w-40 px-box bg-[var(--card)] p-1.5 pb-2">
+      <div id="polaroidToast" class="hidden absolute top-11 right-2 z-30 w-36 px-box bg-[var(--card)] p-1.5 pb-2">
         <img id="polaroidThumb" src="" alt="Snapshot" class="w-full aspect-[4/3] object-cover border-2 border-[var(--border)]" style="image-rendering:pixelated;" />
-        <div class="mt-1 flex items-center justify-between gap-1 text-xs font-bold">
-          <span id="polaroidCaption" class="truncate text-[var(--muted-foreground)]">SAVED!</span>
-          <a id="polaroidDl" download="siamese-retro.png" class="underline shrink-0" style="color:var(--link);">PNG</a>
+        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] font-semibold">
+          <span id="polaroidCaption" class="truncate text-[var(--muted-foreground)]">Saved</span>
+          <a id="polaroidDl" download="kitty-retro.png" class="underline shrink-0" style="color:var(--link);">PNG</a>
         </div>
       </div>
 
-      <!-- Bottom-Edge RPG Dialogue Box -->
-      <div id="rpgBox" class="pointer-events-none absolute bottom-2 left-2 right-2 z-20 mx-auto max-w-[600px] rpg-dialog px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
-        <div class="min-w-0 leading-snug">
-          <span id="dialogSpeaker" class="font-bold uppercase mr-1" style="color:var(--primary);">KITTY:</span>
-          <span id="thoughtText" class="text-[var(--foreground)]">stares</span>
-        </div>
-        <span class="caret-bob shrink-0 font-bold" style="color:var(--primary);">▼</span>
+      <!-- Compact Single-Word Status Pill -->
+      <div id="rpgBox" class="pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-20 w-fit max-w-[90%] rpg-dialog px-3 py-1 flex items-center gap-1.5 text-xs">
+        <span id="dialogSpeaker" class="font-pixel text-[10px] font-bold uppercase text-[var(--muted-foreground)]">KITTY</span>
+        <span class="text-[var(--muted-foreground)]">·</span>
+        <span id="thoughtText" class="font-semibold text-[var(--foreground)]">stares</span>
       </div>
     </main>
 
-    <!-- 3. THUMB-ZONE PLAYER ACTION BAR (ENVIRONMENT ONLY — ZERO CAT PUPPET BUTTONS!) -->
-    <div class="z-20 shrink-0 hud-surface border-t-2 border-[var(--border)] px-2 py-1.5 grid grid-cols-4 gap-1.5 sm:px-3">
-      <button id="btnOfferNow" type="button" class="col-span-2 px-btn px-btn-primary h-10 text-xs font-bold uppercase tracking-wide" title="Offer or pour held item (Space)">USE / OFFER!</button>
-      <button id="btnBarWash" type="button" class="px-btn bg-[var(--background)] h-10 text-xs font-bold uppercase text-[var(--foreground)]" title="Wash & empty bowls">WASH</button>
-      <button id="btnCycleTime" type="button" class="px-btn bg-[var(--background)] h-10 text-xs font-bold uppercase text-[var(--foreground)]" title="Next time of day">TIME</button>
+    <!-- 3. CLEAR THUMB-ZONE ACTION BAR -->
+    <div class="z-20 shrink-0 hud-surface border-t-2 border-[var(--border)] px-2.5 py-1 grid grid-cols-4 gap-1.5 sm:px-3">
+      <button id="btnOfferNow" type="button" class="col-span-2 px-btn px-btn-primary h-9 text-xs font-bold tracking-wide truncate px-2" title="Use or offer held item (Space)">Pet Kitty</button>
+      <button id="btnBarWash" type="button" class="px-btn bg-[var(--background)] h-9 text-xs font-semibold text-[var(--foreground)]" title="Empty and clean bowls">Wash</button>
+      <button id="btnCycleTime" type="button" class="px-btn bg-[var(--background)] h-9 text-xs font-semibold text-[var(--foreground)]" title="Switch time of day">AM</button>
     </div>
 
-    <!-- 4. RETRO PANTRY DOCK -->
-    <footer class="z-20 shrink-0 hud-surface border-t-2 border-[var(--border)]">
-      <div class="flex items-center justify-between gap-2 px-2 pt-1.5 pb-1 sm:px-3 border-b border-[var(--border)]">
-        <div id="categoryTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap w-full sm:w-auto"></div>
-        <div class="hidden sm:flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] shrink-0 font-bold uppercase">
-          <span>HOLD:</span>
-          <span id="selectedItemName" class="text-[var(--foreground)]">NONE</span>
+    <!-- 4. CLEAN PANTRY DOCK -->
+    <footer class="z-20 shrink-0 hud-surface border-t border-[var(--border)] safe-bottom">
+      <div class="flex items-center justify-between gap-2 px-2.5 pt-1 pb-1 sm:px-3 border-b border-[var(--border)]">
+        <div id="categoryTabs" class="flex items-center gap-1 w-full sm:w-auto"></div>
+        <div class="hidden sm:flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] shrink-0 font-semibold">
+          <span>Holding:</span>
+          <span id="selectedItemName" class="text-[var(--foreground)] font-bold">None</span>
         </div>
       </div>
-      <div id="itemTray" class="tray-scroll flex items-stretch gap-1.5 px-2 py-2 overflow-x-auto whitespace-nowrap sm:px-3"></div>
-      <div id="hintBanner" class="px-2 pb-1.5 text-xs text-[var(--muted-foreground)] truncate text-center sm:hidden">
-        Swipe Kitty to pet · Tap nose to boop!
+      <div id="itemTray" class="tray-scroll flex items-stretch gap-1.5 px-2.5 py-1 overflow-x-auto whitespace-nowrap sm:px-3"></div>
+      <div id="hintBanner" class="px-2.5 pb-1 text-[10px] leading-tight text-[var(--muted-foreground)] truncate text-center sm:hidden">
+        Swipe Kitty to pet · Tap nose to boop
       </div>
     </footer>
 
-    <!-- 5. MOBILE-FIRST OPTIONS & DIARY DRAWER -->
-    <div id="drawerBackdrop" class="hidden fixed inset-0 z-40" style="background:rgba(0,0,0,0.48);"></div>
-    <aside id="optionsDrawer" class="fixed bottom-0 left-0 right-0 sm:top-0 sm:left-auto z-50 h-[82vh] sm:h-full w-full sm:max-w-[380px] bg-[var(--card)] border-t-4 sm:border-t-0 sm:border-l-4 border-[var(--border)] shadow-2xl flex flex-col drawer-sheet drawer-closed">
-      <div class="sm:hidden flex justify-center pt-1.5"><div class="w-12 h-1 bg-[var(--border)]"></div></div>
-      <div class="shrink-0 flex items-center justify-between px-3 py-2.5 border-b-2 border-[var(--border)]">
+    <!-- 5. FRIENDLY OPTIONS & LOG DRAWER -->
+    <div id="drawerBackdrop" class="hidden fixed inset-0 z-40"></div>
+    <aside id="optionsDrawer" class="fixed bottom-0 left-0 right-0 sm:top-0 sm:left-auto z-50 h-[82dvh] max-h-[82dvh] sm:h-full sm:max-h-none w-full sm:max-w-[360px] border-t-4 sm:border-t-0 sm:border-l-4 shadow-2xl flex flex-col overflow-hidden drawer-sheet drawer-closed safe-bottom">
+      <div class="sm:hidden flex justify-center pt-1.5"><div class="w-10 h-1 bg-[var(--border)] rounded-full"></div></div>
+      <div class="shrink-0 flex items-center justify-between px-3.5 py-2.5 border-b-2 border-[var(--border)]">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-wide text-[var(--foreground)]">★ OPTIONS & DIARY</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Customize room, retro CRT, tone & mode</p>
+          <h2 class="font-pixel text-sm font-bold tracking-wide text-[var(--foreground)]">Menu</h2>
+          <p class="text-[11px] text-[var(--muted-foreground)]">Customize Kitty, room, and sound</p>
         </div>
         <button id="btnCloseDrawer" type="button" class="px-btn bg-[var(--background)] w-9 h-9 flex items-center justify-center text-sm font-bold text-[var(--foreground)]" title="Close">✕</button>
       </div>
 
       <div class="shrink-0 grid grid-cols-4 border-b-2 border-[var(--border)] bg-[var(--background)]">
-        <button data-dtab="cat"   class="dtab py-2.5 text-xs font-bold uppercase border-b-4 border-[var(--primary)] text-[var(--foreground)]">CAT</button>
-        <button data-dtab="retro" class="dtab py-2.5 text-xs font-bold uppercase border-b-4 border-transparent text-[var(--muted-foreground)]">RETRO</button>
-        <button data-dtab="mode"  class="dtab py-2.5 text-xs font-bold uppercase border-b-4 border-transparent text-[var(--muted-foreground)]">MODE</button>
-        <button data-dtab="diary" class="dtab py-2.5 text-xs font-bold uppercase border-b-4 border-transparent text-[var(--muted-foreground)]">DIARY</button>
+        <button data-dtab="cat"   class="dtab py-2.5 text-xs font-bold border-b-4 border-[var(--primary)] text-[var(--foreground)]">Kitty</button>
+        <button data-dtab="retro" class="dtab py-2.5 text-xs font-bold border-b-4 border-transparent text-[var(--muted-foreground)]">Look</button>
+        <button data-dtab="mode"  class="dtab py-2.5 text-xs font-bold border-b-4 border-transparent text-[var(--muted-foreground)]">Mode</button>
+        <button data-dtab="diary" class="dtab py-2.5 text-xs font-bold border-b-4 border-transparent text-[var(--muted-foreground)]">Log</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 text-xs">
-        <!-- CAT TAB -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-4 text-xs">
+        <!-- KITTY TAB -->
         <div id="dpanel-cat" class="dpanel space-y-4">
           <div class="space-y-1.5">
-            <label class="font-bold uppercase text-[var(--foreground)]" for="inputCatName">Cat Name</label>
+            <label class="font-bold text-[var(--foreground)]" for="inputCatName">Name</label>
             <div class="flex gap-2">
-              <input id="inputCatName" type="text" maxlength="12" value="Kitty" class="flex-1 px-box px-2.5 py-2 bg-[var(--background)] text-[var(--foreground)] text-xs font-bold uppercase focus:outline-none" />
-              <button id="btnRandomName" type="button" class="px-btn bg-[var(--background)] px-3 py-2 font-bold uppercase text-[var(--foreground)]">RND</button>
+              <input id="inputCatName" type="text" maxlength="12" value="Kitty" class="flex-1 px-box px-2.5 py-2 bg-[var(--background)] text-[var(--foreground)] text-xs font-bold focus:outline-none" />
+              <button id="btnRandomName" type="button" class="px-btn bg-[var(--background)] px-3 py-2 font-semibold text-[var(--foreground)]">Random</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Coat Tint Filter</div>
+            <div class="font-bold text-[var(--foreground)]">Coat colour</div>
             <div id="coatGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Begging Eye Mode</div>
+            <div class="font-bold text-[var(--foreground)]">Eye style</div>
             <div class="grid grid-cols-3 gap-1.5">
-              <button data-eyestyle="real"  class="eyestyle-btn px-btn py-2 font-bold uppercase px-idle text-[var(--foreground)]">REAL</button>
-              <button data-eyestyle="auto"  class="eyestyle-btn px-btn py-2 font-bold uppercase px-active text-[var(--foreground)]">AUTO ★</button>
-              <button data-eyestyle="anime" class="eyestyle-btn px-btn py-2 font-bold uppercase px-idle text-[var(--foreground)]">ANIME ★</button>
+              <button data-eyestyle="real"  class="eyestyle-btn px-btn py-2 font-semibold px-idle text-[var(--foreground)]">Real</button>
+              <button data-eyestyle="auto"  class="eyestyle-btn px-btn py-2 font-semibold px-active text-[var(--foreground)]">Auto ★</button>
+              <button data-eyestyle="anime" class="eyestyle-btn px-btn py-2 font-semibold px-idle text-[var(--foreground)]">Sparkle</button>
             </div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Personality</div>
+            <div class="font-bold text-[var(--foreground)]">Personality</div>
             <div id="personalityGrid" class="grid grid-cols-1 gap-1.5"></div>
           </div>
 
-          <div class="px-box bg-[var(--background)] p-2.5 text-[var(--muted-foreground)]">
-            She has a mind of her own! She decides when to blink, blep, nap, zoomie, judge you, or come close.
+          <div class="px-box bg-[var(--background)] p-2.5 text-[var(--muted-foreground)] leading-relaxed">
+            Kitty acts on her own—blinking, yawning, grooming, loafing, staring, and napping whenever she feels like it.
           </div>
         </div>
 
-        <!-- RETRO TAB -->
+        <!-- LOOK TAB -->
         <div id="dpanel-retro" class="dpanel hidden space-y-4">
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Display Palette Filter</div>
+            <div class="font-bold text-[var(--foreground)]">Display filter</div>
             <div id="paletteGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Room Setting</div>
+            <div class="font-bold text-[var(--foreground)]">Room</div>
             <div id="sceneGrid" class="grid grid-cols-2 gap-2"></div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Time of Day</div>
+            <div class="font-bold text-[var(--foreground)]">Time of day</div>
             <div id="timeGrid" class="grid grid-cols-2 gap-1.5"></div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">Ceramic Bowl Style</div>
+            <div class="font-bold text-[var(--foreground)]">Bowl style</div>
             <div id="bowlGrid" class="grid grid-cols-3 gap-1.5"></div>
           </div>
 
           <div class="space-y-1.5">
-            <div class="font-bold uppercase text-[var(--foreground)]">POV Hand Skin Tone</div>
+            <div class="font-bold text-[var(--foreground)]">Hand tone (when holding items)</div>
             <div id="skinGrid" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div class="space-y-2.5 pt-2 border-t-2 border-[var(--border)]">
-            <div class="font-bold uppercase text-[var(--foreground)]">Effects & Audio</div>
+          <div class="space-y-2.5 pt-2 border-t border-[var(--border)]">
+            <div class="font-bold text-[var(--foreground)]">Sound & effects</div>
             <div class="space-y-1">
-              <div class="flex justify-between font-bold text-[var(--muted-foreground)]"><span>VOLUME</span><span id="volLabel" class="tabular-nums text-[var(--foreground)]">65%</span></div>
+              <div class="flex justify-between font-semibold text-[var(--muted-foreground)]"><span>Volume</span><span id="volLabel" class="font-pixel tabular-nums text-[var(--foreground)]">65%</span></div>
               <input id="volumeSlider" type="range" min="0" max="100" value="65" class="w-full range-accent h-6" />
             </div>
-            <label class="flex items-center justify-between py-1 cursor-pointer font-bold"><span>CRT scanlines & vignette</span><input id="toggleCRT" type="checkbox" checked class="range-accent w-5 h-5" /></label>
-            <label class="flex items-center justify-between py-1 cursor-pointer font-bold"><span>Sweater cuff on POV hand</span><input id="toggleSleeve" type="checkbox" checked class="range-accent w-5 h-5" /></label>
-            <label class="flex items-center justify-between py-1 cursor-pointer font-bold"><span>Dust / sakura sparkles</span><input id="toggleAtmosphere" type="checkbox" checked class="range-accent w-5 h-5" /></label>
-            <label class="flex items-center justify-between py-1 cursor-pointer font-bold"><span>RPG dialogue box</span><input id="toggleThoughts" type="checkbox" checked class="range-accent w-5 h-5" /></label>
-            <label class="flex items-center justify-between py-1 cursor-pointer font-bold"><span>Mobile touch vibrate</span><input id="toggleHaptics" type="checkbox" checked class="range-accent w-5 h-5" /></label>
+            <label class="flex items-center justify-between py-1 cursor-pointer"><span>CRT scanlines</span><input id="toggleCRT" type="checkbox" checked class="range-accent w-5 h-5" /></label>
+            <label class="flex items-center justify-between py-1 cursor-pointer"><span>Sweater sleeve when holding items</span><input id="toggleSleeve" type="checkbox" checked class="range-accent w-5 h-5" /></label>
+            <label class="flex items-center justify-between py-1 cursor-pointer"><span>Floating dust & sparkles</span><input id="toggleAtmosphere" type="checkbox" checked class="range-accent w-5 h-5" /></label>
+            <label class="flex items-center justify-between py-1 cursor-pointer"><span>One-word status pill</span><input id="toggleThoughts" type="checkbox" checked class="range-accent w-5 h-5" /></label>
+            <label class="flex items-center justify-between py-1 cursor-pointer"><span>Touch vibration</span><input id="toggleHaptics" type="checkbox" checked class="range-accent w-5 h-5" /></label>
           </div>
         </div>
 
         <!-- MODE TAB -->
         <div id="dpanel-mode" class="dpanel hidden space-y-4">
           <div class="space-y-2">
-            <div class="font-bold uppercase text-[var(--foreground)]">Game Mode</div>
+            <div class="font-bold text-[var(--foreground)]">Game mode</div>
             <div id="modeGrid" class="space-y-2"></div>
           </div>
           <div class="px-box bg-[var(--background)] p-3 space-y-2">
-            <div class="font-bold uppercase text-[var(--foreground)]">Kitchen Controls</div>
+            <div class="font-bold text-[var(--foreground)]">Quick actions</div>
             <div class="grid grid-cols-2 gap-2">
-              <button id="btnDrawerWash" type="button" class="px-btn bg-[var(--card)] py-2 font-bold uppercase text-[var(--foreground)]">WASH BOWLS</button>
-              <button id="btnNewCraving" type="button" class="px-btn bg-[var(--card)] py-2 font-bold uppercase text-[var(--foreground)]">NEW WANT</button>
+              <button id="btnDrawerWash" type="button" class="px-btn bg-[var(--card)] py-2 font-semibold text-[var(--foreground)]">Wash bowls</button>
+              <button id="btnNewCraving" type="button" class="px-btn bg-[var(--card)] py-2 font-semibold text-[var(--foreground)]">New craving</button>
             </div>
-            <button id="btnResetSim" type="button" class="px-btn w-full mt-1 py-2 font-bold uppercase" style="border-color:var(--error);color:var(--error);background:color-mix(in srgb, var(--error) 10%, var(--background));">RESET SAVE DATA</button>
+            <button id="btnResetSim" type="button" class="px-btn w-full mt-1 py-2 font-semibold" style="border-color:var(--error);color:var(--error);background:color-mix(in srgb, var(--error) 10%, var(--background));">Reset progress</button>
           </div>
-          <div class="px-box bg-[var(--background)] p-3 text-[var(--muted-foreground)] space-y-1">
-            <div class="font-bold uppercase text-[var(--foreground)]">Touch & Keys</div>
-            <div>• Swipe Kitty to pet · Tap nose to boop</div>
-            <div>• Tap bowls to pour · Hold puree near mouth</div>
-            <div>• Keys: SPACE / P / M / O / 1–5</div>
+          <div class="px-box bg-[var(--background)] p-3 text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+            <div class="font-bold text-[var(--foreground)]">How to play</div>
+            <div>• Empty hand: swipe Kitty to pet, tap nose to boop</div>
+            <div>• Tap an item again to put it down</div>
+            <div>• Tap left/right bowl to pour food or drinks</div>
+            <div>• Keys: Space · Esc · P · M · O · 1–5</div>
           </div>
         </div>
 
-        <!-- DIARY TAB -->
+        <!-- LOG TAB -->
         <div id="dpanel-diary" class="dpanel hidden space-y-4">
           <div class="space-y-1.5">
-            <div class="flex justify-between font-bold uppercase"><span>Badges</span><span id="achProgress" class="tabular-nums text-[var(--muted-foreground)]">0 / 12</span></div>
+            <div class="flex justify-between font-bold"><span>Badges</span><span id="achProgress" class="font-pixel tabular-nums text-[var(--muted-foreground)]">0 / 12</span></div>
             <div id="achGrid" class="grid grid-cols-1 gap-1.5"></div>
           </div>
-          <div class="space-y-1.5 pt-2 border-t-2 border-[var(--border)]">
-            <div class="font-bold uppercase">Taste Memory</div>
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="font-bold">Taste log</div>
             <div id="tasteLog" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <div class="space-y-1.5 pt-2 border-t-2 border-[var(--border)]">
-            <div class="flex justify-between items-center font-bold uppercase"><span>Snapshots</span><button id="btnClearPhotos" type="button" class="text-[var(--muted-foreground)] underline">CLEAR</button></div>
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="flex justify-between items-center font-bold"><span>Snapshots</span><button id="btnClearPhotos" type="button" class="text-[var(--muted-foreground)] underline font-normal">Clear</button></div>
             <div id="photoGallery" class="grid grid-cols-2 gap-2"></div>
-            <div id="emptyPhotos" class="text-[var(--muted-foreground)] py-3 text-center border-2 border-dashed border-[var(--border)]">TAP CAM ICON TO SNAP!</div>
+            <div id="emptyPhotos" class="text-[var(--muted-foreground)] py-3 text-center border-2 border-dashed border-[var(--border)]">Tap the camera icon to save a photo</div>
           </div>
         </div>
       </div>
@@ -456,11 +485,11 @@
   const RANDOM_NAMES = ['Mochi', 'Sora', 'Boba', 'Sapphire', 'Miso', 'Cleo', 'Lumi', 'Nori', 'Opal', 'Kiki', 'Yuki', 'Pixel', 'Azura', 'Pocky'];
 
   const CATEGORIES = [
-    { id: 'play',   label: 'PLAY' },
-    { id: 'meals',  label: 'MEAL' },
-    { id: 'treats', label: 'TRTS' },
-    { id: 'drinks', label: 'DRNK' },
-    { id: 'taste',  label: 'TEST' }
+    { id: 'play',   label: 'Play' },
+    { id: 'meals',  label: 'Meals' },
+    { id: 'treats', label: 'Treats' },
+    { id: 'drinks', label: 'Drinks' },
+    { id: 'taste',  label: 'Test' }
   ];
 
   const ITEMS = [
@@ -701,7 +730,7 @@
   // ============================================================
   function say(text) {
     document.getElementById('thoughtText').textContent = text;
-    document.getElementById('dialogSpeaker').textContent = `${(state.name || 'KITTY').toUpperCase()}:`;
+    document.getElementById('dialogSpeaker').textContent = (state.name || 'KITTY').toUpperCase();
   }
   function toast(msg) {
     const el = document.createElement('div');
@@ -747,15 +776,19 @@
     if (state.mood < 35) return 'GRUMPY';
     return 'CURIOUS';
   }
+  function titleCase(s) {
+    return String(s || '').toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+  }
   function updateHUD() {
     const nm = (state.name || 'Kitty').toUpperCase();
     document.getElementById('hudCatName').textContent = nm;
-    document.getElementById('dialogSpeaker').textContent = `${nm}:`;
+    document.getElementById('dialogSpeaker').textContent = nm;
     document.getElementById('hudStars').textContent = `★${state.stars}`;
-    document.getElementById('hudDayTime').textContent = `D${state.day} ${TIMES[state.time].name}`;
-    document.getElementById('hudMoodPill').textContent = moodLabel();
+    document.getElementById('hudDayTime').textContent = `Day ${state.day} · ${TIMES[state.time].name}`;
+    document.getElementById('hudMoodPill').textContent = moodLabel().toLowerCase();
     document.getElementById('paletteLabel').textContent = PALETTES[state.palette].name;
-    document.getElementById('eyeStyleLabel').textContent = state.eyeStyle === 'anime' ? 'ANIME★' : state.eyeStyle === 'auto' ? 'AUTO★' : 'REAL';
+    document.getElementById('eyeStyleLabel').textContent = state.eyeStyle === 'anime' ? 'Sparkle' : state.eyeStyle === 'auto' ? 'Auto ★' : 'Real';
+    document.getElementById('btnCycleTime').textContent = titleCase(TIMES[state.time].name);
     canvas.style.filter = PALETTES[state.palette].filter;
 
     const setS = (bid, nid, v) => {
@@ -769,10 +802,18 @@
     setS('statTrustBar','statTrustNum', state.trust);
     setS('statEnergyBar','statEnergyNum', state.energy);
 
-    document.getElementById('cravingLabel').textContent = getItem(state.cravingId).name;
+    document.getElementById('cravingLabel').textContent = titleCase(getItem(state.cravingId).name);
     const it = getItem(state.selectedItem);
-    document.getElementById('selectedItemName').textContent = it.name;
-    document.getElementById('hintBanner').textContent = it.hint;
+    const prettyName = titleCase(it.name);
+    document.getElementById('selectedItemName').textContent = prettyName;
+    document.getElementById('hintBanner').textContent = it.id === 'pet'
+      ? it.hint
+      : `${it.hint} · Tap ${prettyName} again to put away`;
+    document.getElementById('btnOfferNow').textContent =
+      it.id === 'pet' ? 'Pet Kitty'
+      : it.bowl === 'drink' ? `Pour ${prettyName}`
+      : it.kind === 'tool' ? `Use ${prettyName}`
+      : `Feed ${prettyName}`;
     canvas.style.cursor = it.id === 'pet' ? 'default' : 'crosshair';
     document.getElementById('rpgBox').classList.toggle('hidden', !state.thoughts);
     document.getElementById('crtOverlay').classList.toggle('hidden', !state.crt);
@@ -1095,15 +1136,19 @@
     ctx.fillRect(Math.round(cx - shW * 0.38), shY + px * 2, Math.round(shW * 0.76), px);
     ctx.restore();
 
-    // Exact head/muzzle anchor matching each sprite pose
+    // Exact measured head/muzzle anchor matching each sprite pose (zero eye overlap!)
     let faceOffX, faceOffY;
-    if (key === 'purring' || key === 'grumpy' || key === 'anime') { faceOffX = 0; faceOffY = -Math.round(h * 0.665); }
-    else if (key === 'loaf')      { faceOffX = -Math.round(w * 0.22); faceOffY = -Math.round(h * 0.44); }
-    else if (key === 'alertloaf') { faceOffX = -Math.round(w * 0.12); faceOffY = -Math.round(h * 0.56); }
-    else if (key === 'stand')     { faceOffX = -Math.round(w * 0.25); faceOffY = -Math.round(h * 0.76); }
-    else if (key === 'groom')     { faceOffX = -Math.round(w * 0.16); faceOffY = -Math.round(h * 0.26); }
-    else if (key === 'yawn')      { faceOffX =  Math.round(w * 0.34); faceOffY = -Math.round(h * 0.80); }
-    else                          { faceOffX =  Math.round(w * 0.16); faceOffY = -Math.round(h * 0.665); }
+    if (key === 'purring')        { faceOffX =  0;                         faceOffY = -Math.round(h * 0.66); }
+    else if (key === 'grumpy')    { faceOffX =  Math.round(w * 0.023);     faceOffY = -Math.round(h * 0.67); }
+    else if (key === 'anime')     { faceOffX =  Math.round(w * 0.075);     faceOffY = -Math.round(h * 0.64); }
+    else if (key === 'loaf')      { faceOffX = -Math.round(w * 0.22);      faceOffY = -Math.round(h * 0.52); }
+    else if (key === 'alertloaf') { faceOffX = -Math.round(w * 0.148);     faceOffY = -Math.round(h * 0.47); }
+    else if (key === 'stand')     { faceOffX = -Math.round(w * 0.328);     faceOffY = -Math.round(h * 0.72); }
+    else if (key === 'groom')     { faceOffX = -Math.round(w * 0.16);      faceOffY = -Math.round(h * 0.25); }
+    else if (key === 'yawn')      { faceOffX =  Math.round(w * 0.34);      faceOffY = -Math.round(h * 0.79); }
+    else if (key === 'nom')       { faceOffX =  Math.round(w * 0.156);     faceOffY = -Math.round(h * 0.66); }
+    else if (key === 'blep')      { faceOffX =  Math.round(w * 0.144);     faceOffY = -Math.round(h * 0.65); }
+    else                          { faceOffX =  Math.round(w * 0.18);      faceOffY = -Math.round(h * 0.65); }
     catBox = { x: cx, y: gy, w, h, noseX: cx + faceOffX, noseY: gy + faceOffY, mouthX: cx + faceOffX, mouthY: gy + faceOffY + px * 3 };
 
     ctx.save();
@@ -1116,10 +1161,10 @@
     ctx.drawImage(img, Math.round(-w / 2), Math.round(-h - breathPx + groomBob), w, h + breathPx - groomBob);
     ctx.filter = 'none';
 
-    // Crisp outer-cheek pixel whiskers (zero nose/mouth overlap, pose-matched!)
+    // Crisp outer-cheek pixel whiskers (zero nose/eye overlap, pose-matched!)
     const wt = (Math.sin(t * 3.1) > 0.88) ? -px : 0;
     const wy = faceOffY + groomBob;
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
     if (key === 'yawn') {
       // Side-profile yawn whiskers fanning forward-right from upper muzzle
       ctx.fillRect(faceOffX + px * 2, wy - px * 2 + wt, px * 9, px);
@@ -1130,10 +1175,10 @@
       ctx.fillRect(faceOffX + px * 3, wy + px + wt, px * 8, px);
       ctx.fillRect(faceOffX + px * 4, wy + px * 3, px * 10, px);
     } else {
-      ctx.fillRect(faceOffX - px * 14, wy - px + wt, px * 9, px);
-      ctx.fillRect(faceOffX - px * 15, wy + px, px * 10, px);
-      ctx.fillRect(faceOffX + px * 6, wy - px + wt, px * 9, px);
-      ctx.fillRect(faceOffX + px * 6, wy + px, px * 10, px);
+      ctx.fillRect(faceOffX - px * 14, wy - px + wt, px * 7, px);
+      ctx.fillRect(faceOffX - px * 15, wy + px, px * 8, px);
+      ctx.fillRect(faceOffX + px * 7, wy - px + wt, px * 7, px);
+      ctx.fillRect(faceOffX + px * 7, wy + px, px * 8, px);
     }
 
     // Cute live pixel milk mustache overlay if she just drank Cat Milk!
@@ -1507,16 +1552,16 @@
   // ============================================================
   function renderPantry() {
     const tabs = document.getElementById('categoryTabs');
-    tabs.innerHTML = CATEGORIES.map(c => `<button data-cat="${c.id}" type="button" class="px-btn px-2.5 h-8 text-xs font-bold uppercase whitespace-nowrap ${c.id === state.category ? 'px-btn-primary' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">${c.label}</button>`).join('');
+    tabs.innerHTML = CATEGORIES.map(c => `<button data-cat="${c.id}" type="button" class="px-btn flex-1 sm:flex-none px-2 sm:px-3 h-8 text-[11px] font-bold whitespace-nowrap ${c.id === state.category ? 'px-btn-primary' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}">${c.label}</button>`).join('');
     tabs.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { audio.unlock(); state.category = b.dataset.cat; renderPantry(); }));
 
     const tray = document.getElementById('itemTray');
     tray.innerHTML = ITEMS.filter(i => i.cat === state.category && i.id !== 'pet' && i.id !== 'boop').map(it => {
       const act = it.id === state.selectedItem, crav = it.id === state.cravingId, tasted = state.tasted.has(it.id);
       const tag = crav ? `<span style="color:var(--warning);">★</span>` : (state.mode === 'mystery' && it.kind !== 'tool' && !tasted ? `<span class="text-[var(--muted-foreground)]">?</span>` : '');
-      return `<button data-item="${it.id}" type="button" class="px-btn flex flex-col items-center justify-center min-w-[70px] min-h-[62px] px-2 py-1.5 shrink-0 ${act ? 'px-active' : 'px-idle'}">
+      return `<button data-item="${it.id}" type="button" class="px-btn flex flex-col items-center justify-center min-w-[64px] min-h-[50px] px-2 py-1 shrink-0 ${act ? 'px-active' : 'px-idle'}">
         ${pixelIconSVG(it.id)}
-        <span class="mt-0.5 text-xs font-bold uppercase leading-none text-[var(--foreground)] flex items-center gap-0.5">${it.name}${tag}</span>
+        <span class="mt-0.5 text-[11px] font-semibold leading-none text-[var(--foreground)] flex items-center gap-0.5">${titleCase(it.name)}${tag}</span>
       </button>`;
     }).join('');
     tray.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
@@ -1553,7 +1598,7 @@
     document.querySelectorAll('#personalityGrid button').forEach(b => b.addEventListener('click', () => { state.personality = b.dataset.pers; renderOptions(); }));
 
     document.querySelectorAll('.eyestyle-btn').forEach(b => {
-      b.className = `eyestyle-btn px-btn py-2 font-bold uppercase ${b.dataset.eyestyle === state.eyeStyle ? 'px-active' : 'px-idle'} text-[var(--foreground)]`;
+      b.className = `eyestyle-btn px-btn py-2 font-semibold ${b.dataset.eyestyle === state.eyeStyle ? 'px-active' : 'px-idle'} text-[var(--foreground)]`;
     });
 
     document.getElementById('paletteGrid').innerHTML = Object.entries(PALETTES).map(([id, pl]) =>
@@ -1621,7 +1666,9 @@
   }
   function toggleSFX() {
     audio.unlock(); audio.sfxMuted = !audio.sfxMuted;
-    document.getElementById('sfxLabel').textContent = audio.sfxMuted ? 'OFF' : 'SFX';
+    document.getElementById('sfxLabel').innerHTML = audio.sfxMuted
+      ? '<rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/><rect x="7" y="2" width="2" height="12"/><rect x="11" y="5" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="13" y="7" width="1" height="2"/><rect x="12" y="9" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/>'
+      : '<rect x="2" y="6" width="3" height="4"/><rect x="5" y="4" width="2" height="8"/><rect x="7" y="2" width="2" height="12"/><rect x="11" y="5" width="1" height="6"/><rect x="13" y="3" width="1" height="10"/>';
     document.getElementById('btnMute').classList.toggle('text-[var(--muted-foreground)]', audio.sfxMuted);
   }
   const wash = () => { state.foodBowl = { itemId: null, amount: 0 }; state.drinkBowl = { itemId: null, amount: 0 }; audio.splash(); toast('BOWLS SPARKLING CLEAN!'); };
@@ -1633,7 +1680,7 @@
   document.getElementById('btnMute').addEventListener('click', toggleSFX);
   document.getElementById('btnBgm').addEventListener('click', () => {
     const on = audio.toggleBGM();
-    document.getElementById('btnBgm').className = `px-btn h-9 px-2 flex items-center justify-center text-xs font-bold ${on ? 'px-active text-[var(--foreground)]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}`;
+    document.getElementById('btnBgm').className = `px-btn w-9 h-9 flex items-center justify-center text-sm font-bold ${on ? 'px-active text-[var(--foreground)]' : 'bg-[var(--background)] text-[var(--muted-foreground)]'}`;
   });
   document.getElementById('btnPhoto').addEventListener('click', takePhoto);
   document.getElementById('btnOfferNow').addEventListener('click', useSelected);
